@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should I Ski?</title>
+<meta name="description" content="A go-score out of 100 for Norway's alpine ski resorts, based on the weather forecast. Free, updated every hour.">
+<meta property="og:title" content="Should I Ski?">
+<meta property="og:description" content="Today's go-score for Norway's alpine ski resorts, updated every hour.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0e2f56">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: friendly, direct, one answer at a glance.
+   IDEA: a piste sign at the lift: one big number, one word, a few facts.
+   PICTURE: the score ring for today's best resort, large, in the top band.
+   COLOUR and TYPE: deep fjord blue band, snow white body, signal colours for scores only; Barlow Condensed for numbers.
+   LAYOUT: band with day picker and best bet, then favourites, then all resorts as a list; details slide up. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1622);--ink:light-dark(#0c1d2e,#e9f1f7);--mute:light-dark(#53657a,#93a6b8);
+--band:#0e2f56;--bandink:#ffffff;--card:light-dark(#ffffff,#112334);--line:light-dark(#dde5ec,#21384d);
+--soft:light-dark(#f1f5f8,#0f1f2e);--acc:#d7262f;
+--s5:#14853f;--s4:#4fa52d;--s3:#d9a400;--s2:#e46c12;--s1:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #4ea3ff;outline-offset:2px}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--band);color:var(--bandink)}
+.top h1{font-size:clamp(34px,6vw,52px)}
+.sub{opacity:.85;margin:4px 0 18px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;font-weight:600}
+.days button[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff}
+.status{margin:14px 0 0;font-size:14px;opacity:.9}
+.status.warn{background:#fff3cd;color:#5a4300;padding:8px 12px;border-radius:8px;opacity:1}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,4vw,40px);align-items:center;margin-top:22px;background:rgba(255,255,255,.07);border-radius:18px;padding:clamp(16px,3vw,28px);cursor:pointer;border:0;width:100%;text-align:left;color:#fff}
+.hero .lbl{font-size:14px;opacity:.8}
+.hero h2{font-size:clamp(30px,5vw,44px);margin:2px 0 6px}
+.hero .verdict{font-size:22px;font-weight:600}
+.hero ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.hero li{background:rgba(255,255,255,.14);padding:3px 10px;border-radius:12px;font-size:14px}
+.ring{width:clamp(130px,22vw,180px);aspect-ratio:1;position:relative;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(46px,8vw,64px)/1 "Barlow Condensed",sans-serif}
+.ring small{position:absolute;bottom:22%;left:0;right:0;text-align:center;font-size:13px;opacity:.75}
+h2.sec{font-size:30px;margin:0 0 12px}
+.hint{color:var(--mute);margin:0 0 8px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.tools input{flex:1 1 220px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px}
+.badge{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 26px/1 "Barlow Condensed",sans-serif}
+.v5{background:var(--s5)}.v4{background:var(--s4)}.v3{background:var(--s3);color:#2b2000}.v2{background:var(--s2)}.v1{background:var(--s1)}
+.t5{color:var(--s5)}.t4{color:var(--s4)}.t3{color:#a67c00}.t2{color:var(--s2)}.t1{color:var(--s1)}
+.open{all:unset;cursor:pointer;display:block;border-radius:6px}
+.open h3{font-size:23px}
+.open .vw{font-weight:600}
+.facts{color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.facts span{white-space:nowrap}
+.star{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.star svg{width:26px;height:26px;fill:none;stroke:var(--mute);stroke-width:1.8}
+.star[aria-pressed=true] svg{fill:#f2b400;stroke:#c99500}
+.empty{border:1.5px dashed var(--line);border-radius:14px;padding:16px;color:var(--mute)}
+.sheet{position:fixed;inset:0;background:rgba(5,15,25,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(4vw,16px) 28px}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ph h2{font-size:clamp(30px,6vw,42px)}
+.x{min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:22px}
+.dtop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:14px 0}
+.dtop .ring{width:140px}
+.dtop .ring circle.bg{stroke:var(--line)}
+.big{font:600 26px/1.15 Barlow,sans-serif}
+.parts{display:grid;gap:10px;margin:10px 0 18px}
+.part{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.part .bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.part .bar i{display:block;height:100%;border-radius:5px}
+.part .txt{grid-column:2/4;color:var(--mute);font-size:14px;margin-top:-6px}
+.part .pts{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--band);color:#fff;text-decoration:none;font-weight:600;border:0}
+.btn.alt{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+details.add{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+details.add summary{cursor:pointer;font-weight:600;min-height:32px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.form input{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink)}
+footer{color:var(--mute);font-size:14px}
+footer h3{font-size:22px;color:var(--ink);margin-bottom:6px}
+@media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:start}.dtop{grid-template-columns:1fr}.part{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:no-preference){.ring circle.fg{transition:stroke-dashoffset .8s ease}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Should I Ski?</h1>
+  <p class="sub">A go-score out of 100 for Norway's alpine resorts, from the weather forecast.</p>
+  <div class="days" id="days" role="group" aria-label="Pick a day"></div>
+  <p class="status" id="status">Loading the forecast…</p>
+  <div id="hero"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <section aria-labelledby="favh">
+    <h2 class="sec" id="favh">My favourites</h2>
+    <div class="list" id="favs"></div>
+  </section>
+  <section aria-labelledby="allh" style="margin-top:32px">
+    <h2 class="sec" id="allh">All resorts</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search resort or region" aria-label="Search resorts">
+      <select id="sort" aria-label="Sort by">
+        <option value="score">Best score first</option>
+        <option value="name">A to Z</option>
+      </select>
+    </div>
+    <div class="list" id="all"></div>
+    <details class="add">
+      <summary>Add a resort that is not on the list</summary>
+      <form id="addf" class="form">
+        <label>Name<input name="name" required maxlength="40"></label>
+        <label>Region<input name="region" maxlength="30"></label>
+        <label>Latitude<input name="lat" required inputmode="decimal" placeholder="60.86"></label>
+        <label>Longitude<input name="lon" required inputmode="decimal" placeholder="8.55"></label>
+        <label>Base height (m)<input name="base" required inputmode="numeric" placeholder="600"></label>
+        <label>Top height (m)<input name="top" required inputmode="numeric" placeholder="1400"></label>
+        <label>Website (optional)<input name="web" type="url" placeholder="https://"></label>
+        <button class="btn" type="submit" style="align-self:end">Add resort</button>
+      </form>
+      <p class="hint" id="addmsg" style="margin-top:8px"></p>
+    </details>
+  </section>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <h3>How the score works</h3>
+  <p>For the hours 09–16 the app looks at six things and adds up the points: new snow since yesterday afternoon (20), snow on the ground up top (20), temperature (15, best between −12° and −2°), wind gusts at the top (15), rain (15) and sunshine (15). If there is almost no natural snow, the score is capped at 30, because the resort may rely on snowmaking or be closed.</p>
+  <p>The score does not know about lift status, crowds or grooming yet. The forecast is refreshed every hour. Forecast from <a href="https://www.met.no/">MET Norway</a> (CC BY 4.0); snow depth and the past 24 hours from <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Resort positions and heights are approximate. Tip: add this page to your home screen to use it like an app.</p>
+</div></footer>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dname"><div class="panel" id="panel"></div></div>
+
+<script>
+{
+let RESORTS=[];
+const VARS="temperature_2m,snowfall,rain,wind_speed_10m,wind_gusts_10m,cloud_cover,snow_depth";
+const $=s=>document.getElementById(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={day:0,data:{},sample:false,favs:new Set(store.get("ski.favs",[])),custom:store.get("ski.custom",[]),q:"",sort:"score",open:null,updated:null};
+const all=()=>RESORTS.concat(S.custom);
+const pad=n=>String(n).padStart(2,"0");
+const dayKey=d=>{const t=new Date();t.setDate(t.getDate()+d);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
+const dayName=d=>{if(d===0)return"Today";if(d===1)return"Tomorrow";const t=new Date();t.setDate(t.getDate()+d);return t.toLocaleDateString("en-GB",{weekday:"long"})};
+const fmtT=t=>{if(t==null)return"–";const r=Math.round(t);return(r<0?"−":r>0?"+":"")+Math.abs(r)+"°"};
+const r1=x=>Math.round(x*10)/10;
+
+function verdict(s){
+  if(s>=80)return{w:"Epic day – go!",c:5};
+  if(s>=65)return{w:"Good day – go",c:4};
+  if(s>=50)return{w:"Decent",c:3};
+  if(s>=35)return{w:"Meh",c:2};
+  return{w:"Skip it",c:1};
+}
+
+/* ---------- data ---------- */
+async function loadLive(list){
+  const q=k=>list.flatMap(r=>[r[k],r[k]]).join(",");
+  const el=list.flatMap(r=>[r.top,r.base]).join(",");
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+q("lat")+"&longitude="+q("lon")+"&elevation="+el+"&hourly="+VARS+"&wind_speed_unit=ms&timezone=Europe%2FOslo&past_days=1&forecast_days=5";
+  const res=await fetch(url);
+  if(!res.ok)throw new Error("HTTP "+res.status);
+  let j=await res.json();if(!Array.isArray(j))j=[j];
+  const out={};
+  list.forEach((r,i)=>{out[r.id]={time:j[2*i].hourly.time,top:j[2*i].hourly,base:j[2*i+1].hourly}});
+  return out;
+}
+function makeSample(list){
+  const out={};const start=new Date();start.setDate(start.getDate()-1);
+  list.forEach((r,ri)=>{
+    let seed=ri*977+13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+    const time=[],top={},base={};VARS.split(",").forEach(v=>{top[v]=[];base[v]=[]});
+    const lvl=-4-(r.top-600)/250-(r.lat-60)*.8;let depth=Math.max(0,.2+(r.top-500)/1200+rnd()*.4);
+    for(let d=0;d<6;d++){
+      const storm=rnd(),sun=rnd(),windy=rnd(),warm=(rnd()-.5)*6;
+      for(let h=0;h<24;h++){
+        const t=new Date(start);t.setDate(start.getDate()+d);
+        time.push(t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())+"T"+pad(h)+":00");
+        const day=Math.sin((h-6)/24*2*Math.PI)*2;
+        const tt=lvl+warm+day,tb=tt+(r.top-r.base)*.0065;
+        const pr=storm>.6?(storm-.6)*3*rnd():0;
+        const g=4+windy*14+rnd()*4;
+        [[top,tt,r.top],[base,tb,r.base]].forEach(([o,temp])=>{
+          o.temperature_2m.push(r1(temp));
+          o.snowfall.push(temp<.5?r1(pr*.9):0);o.rain.push(temp>=.5?r1(pr):0);
+          o.wind_speed_10m.push(r1(g*.6));o.wind_gusts_10m.push(r1(o===top?g:g*.6));
+          o.cloud_cover.push(Math.round(Math.min(100,Math.max(0,(1-sun)*100+(pr>0?40:0)))));
+          o.snow_depth.push(r1(o===top?depth:depth*.6));
+        });
+        depth+=(tt<.5?pr*.009:-.002);
+      }
+    }
+    out[r.id]={time,top,base};
+  });
+  return out;
+}
+async function load(force){
+  if(!RESORTS.length){try{const r=await fetch("resorts.json");RESORTS=await r.json()}catch(e){$("status").textContent="Could not load the resort list. Try reloading the page.";return}}
+  let data={},updated=null,ok=false;
+  /* 1. the hourly snapshot built by the server (data.json) */
+  try{
+    const r=await fetch("data.json?h="+Math.floor(Date.now()/36e5));
+    if(r.ok){const j=await r.json();if(Date.now()-Date.parse(j.updated)<4*36e5){data=j.resorts;updated=new Date(j.updated);ok=true}}
+  }catch(e){}
+  /* 2. anything missing (custom resorts, or no snapshot) straight from the API, cached 30 min */
+  const missing=all().filter(r=>!data[r.id]);
+  if(missing.length){
+    const sig=missing.map(r=>r.id).join("|"),ck=store.get("ski.cache",null);
+    if(!force&&ck&&ck.sig===sig&&Date.now()-ck.at<30*60e3){Object.assign(data,ck.data);if(!ok)updated=new Date(ck.at);ok=true}
+    else try{
+      const live=await loadLive(missing);Object.assign(data,live);if(!ok)updated=new Date();ok=true;
+      store.set("ski.cache",{sig,at:Date.now(),data:live});
+    }catch(e){}
+  }
+  /* 3. nothing worked: sample data, clearly labelled */
+  if(!ok){data=makeSample(all());S.sample=true}else S.sample=false;
+  S.data=data;S.updated=updated;
+  render();
+}
+
+/* ---------- scoring ---------- */
+function score(r,d){
+  const D=S.data[r.id];if(!D)return null;
+  const T=D.top,B=D.base,key=dayKey(d),prev=dayKey(d-1);
+  const at=(k,h)=>D.time.indexOf(k+"T"+pad(h)+":00");
+  const hrs=[];for(let h=9;h<=16;h++){const i=at(key,h);if(i>=0)hrs.push(i)}
+  if(!hrs.length)return null;
+  const nums=a=>a.filter(x=>x!=null&&!isNaN(x));
+  const mean=a=>{a=nums(a);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+  const sum=a=>nums(a).reduce((x,y)=>x+y,0);
+  const tTop=mean(hrs.map(i=>T.temperature_2m[i])),tBase=mean(hrs.map(i=>B.temperature_2m[i]));
+  const temp=mean([tTop,tBase]);
+  const gust=Math.max(0,...nums(hrs.map(i=>T.wind_gusts_10m[i])));
+  const rain=Math.max(sum(hrs.map(i=>B.rain[i])),sum(hrs.map(i=>T.rain[i])));
+  const cloud=mean(hrs.map(i=>T.cloud_cover[i]));
+  let a=at(prev,16),b=at(key,12);if(a<0)a=0;
+  let fresh=0;for(let i=a;i<=b;i++)fresh+=T.snowfall[i]||0;
+  const depth=T.snow_depth[hrs[0]];
+  const lin=(x,x0,x1)=>Math.max(0,Math.min(1,(x-x0)/(x1-x0)));
+  const p=[];
+  p.push({k:"New snow",max:20,pts:20*lin(fresh,0,20),txt:fresh>=1?Math.round(fresh)+" cm new snow since yesterday afternoon":"No new snow"});
+  p.push({k:"Snow base",max:20,pts:depth==null?12:20*lin(depth,.05,.8),txt:depth==null?"Snow depth unknown":depth<.05?"Little natural snow – check that the resort is open":"About "+Math.round(depth*100)+" cm of snow up top"});
+  let tp=temp==null?8:temp>=-12&&temp<=-2?15:temp>-2?15*(1-lin(temp,-2,4)):15*(1-lin(-temp,12,25));
+  p.push({k:"Temperature",max:15,pts:tp,txt:temp==null?"Unknown":temp>1?fmtT(temp)+" – wet, heavy snow":temp>-2?fmtT(temp)+" – mild, snow may get soft":temp<-15?fmtT(temp)+" – very cold, dress warm":fmtT(temp)+" – great skiing temperature"});
+  p.push({k:"Wind",max:15,pts:15*(1-lin(gust,8,20)),txt:gust>=15?"Gusts up to "+Math.round(gust)+" m/s at the top – lifts may stop":gust>=10?"Windy at the top, gusts "+Math.round(gust)+" m/s":"Light wind ("+Math.round(gust)+" m/s gusts)"});
+  p.push({k:"Rain",max:15,pts:15*(1-lin(rain,0,3)),txt:rain>=.3?"Rain expected ("+r1(rain)+" mm)":"No rain"});
+  p.push({k:"Sunshine",max:15,pts:cloud==null?7:15*(1-cloud/100),txt:cloud==null?"Unknown":cloud<30?"Mostly sunny":cloud<70?"Sun and clouds":"Overcast – flat light"});
+  let s=Math.round(p.reduce((x,y)=>x+y.pts,0));
+  const capped=depth!=null&&depth<.05&&s>30;if(capped)s=30;
+  const hourly=[];for(let h=8;h<=17;h++){const i=at(key,h);if(i>=0)hourly.push({h,tt:T.temperature_2m[i],tb:B.temperature_2m[i],sn:T.snowfall[i],rn:B.rain[i],g:T.wind_gusts_10m[i],c:T.cloud_cover[i]})}
+  return{s,p,capped,temp,gust,fresh,rain,cloud,depth,tTop,tBase,hourly};
+}
+function topReasons(x){
+  return x.p.slice().sort((a,b)=>Math.abs(b.pts/b.max-.5)-Math.abs(a.pts/a.max-.5)).slice(0,3).map(p=>p.txt);
+}
+
+/* ---------- rendering ---------- */
+const starSvg='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" stroke-linejoin="round"/></svg>';
+function ring(s,c,light){
+  const C=2*Math.PI*52,off=C*(1-s/100);
+  return '<div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke="'+(light?"rgba(255,255,255,.18)":"var(--line)")+'" stroke-width="11"/><circle class="fg" cx="60" cy="60" r="52" fill="none" stroke="var(--s'+c+')" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+off+'"/></svg><b>'+s+'</b><small>of 100</small></div>';
+}
+function row(r){
+  const x=score(r,S.day);const fav=S.favs.has(r.id);
+  if(!x)return'<div class="row"><div class="badge" style="background:var(--line)">–</div><div><h3>'+esc(r.name)+'</h3><div class="facts">No forecast yet</div></div></div>';
+  const v=verdict(x.s);
+  return '<div class="row"><div class="badge v'+v.c+'" aria-label="Score '+x.s+'">'+x.s+'</div>'+
+    '<button class="open" data-open="'+esc(r.id)+'"><h3>'+esc(r.name)+'</h3><div class="vw t'+v.c+'">'+v.w+'</div>'+
+    '<div class="facts"><span>'+esc(r.region||"")+'</span><span>'+(x.fresh>=1?Math.round(x.fresh)+" cm new":"No new snow")+'</span><span>'+fmtT(x.temp)+'</span><span>Wind '+Math.round(x.gust)+' m/s</span></div></button>'+
+    '<button class="star" data-fav="'+esc(r.id)+'" aria-pressed="'+fav+'" aria-label="'+(fav?"Remove from":"Add to")+' favourites">'+starSvg+'</button></div>';
+}
+function render(){
+  $("days").innerHTML=[0,1,2,3].map(d=>'<button data-day="'+d+'" aria-pressed="'+(S.day===d)+'">'+dayName(d)+'</button>').join("");
+  const st=$("status");
+  if(S.sample){st.className="status warn";st.textContent="Showing sample weather – the live forecast could not load here. Open the app in a normal browser to see real data."}
+  else{st.className="status";st.textContent="Live forecast · updated "+(S.updated?S.updated.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"")}
+  const scored=all().map(r=>({r,x:score(r,S.day)})).filter(o=>o.x);
+  const pool=scored.filter(o=>S.favs.has(o.r.id));
+  const best=(pool.length?pool:scored).sort((a,b)=>b.x.s-a.x.s)[0];
+  if(best){const v=verdict(best.x.s);
+    $("hero").innerHTML='<button class="hero" data-open="'+esc(best.r.id)+'">'+ring(best.x.s,v.c,true)+'<div><div class="lbl">'+(pool.length?"Best of your favourites":"Best bet")+' · '+dayName(S.day).toLowerCase()+'</div><h2>'+esc(best.r.name)+'</h2><div class="verdict">'+v.w+'</div><ul>'+topReasons(best.x).map(t=>'<li>'+esc(t)+'</li>').join("")+'</ul></div></button>'}
+  const favList=all().filter(r=>S.favs.has(r.id));
+  $("favs").innerHTML=favList.length?favList.map(row).join(""):'<div class="empty">Tap the star next to a resort to add it here. Your favourites are saved on this device.</div>';
+  const q=S.q.trim().toLowerCase();
+  let list=all().filter(r=>!q||(r.name+" "+(r.region||"")).toLowerCase().includes(q));
+  if(S.sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"no"));
+  else list.sort((a,b)=>((score(b,S.day)||{s:-1}).s)-((score(a,S.day)||{s:-1}).s));
+  $("all").innerHTML=list.length?list.map(row).join(""):'<div class="empty">No resort matches "'+esc(S.q)+'".</div>';
+  if(S.open)detail(S.open);
+}
+function detail(id){
+  const r=all().find(o=>o.id===id);if(!r)return close();
+  S.open=id;const x=score(r,S.day);const fav=S.favs.has(id);
+  let h='<div class="ph"><div><h2 id="dname">'+esc(r.name)+'</h2><div class="hint">'+esc(r.region||"")+' · '+r.base+'–'+r.top+' m · '+dayName(S.day)+'</div></div><button class="x" data-close aria-label="Close">×</button></div>';
+  if(x){const v=verdict(x.s);
+    h+='<div class="dtop">'+ring(x.s,v.c,false)+'<div><div class="big t'+v.c+'">'+v.w+'</div><div class="hint" style="margin-top:6px">'+fmtT(x.tTop)+' at the top, '+fmtT(x.tBase)+' at the base (09–16)</div>'+(x.capped?'<div class="hint">Capped at 30: little natural snow.</div>':'')+'</div></div>';
+    h+='<h3 style="font-size:22px">Why this score</h3><div class="parts">'+x.p.map(p=>{const f=p.pts/p.max,c=f>=.75?5:f>=.5?4:f>=.3?3:f>=.15?2:1;return'<div class="part"><span>'+p.k+'</span><span class="bar"><i class="v'+c+'" style="width:'+Math.round(f*100)+'%"></i></span><span class="pts">'+Math.round(p.pts)+'/'+p.max+'</span><span class="txt">'+esc(p.txt)+'</span></div>'}).join("")+'</div>';
+    h+='<h3 style="font-size:22px">Hour by hour</h3><div class="scroll"><table><thead><tr><th>Time</th><th>Top</th><th>Base</th><th>Snow</th><th>Rain</th><th>Gusts</th><th>Cloud</th></tr></thead><tbody>'+x.hourly.map(o=>'<tr><td>'+pad(o.h)+':00</td><td>'+fmtT(o.tt)+'</td><td>'+fmtT(o.tb)+'</td><td>'+(o.sn?r1(o.sn)+" cm":"–")+'</td><td>'+(o.rn?r1(o.rn)+" mm":"–")+'</td><td>'+Math.round(o.g)+' m/s</td><td>'+Math.round(o.c)+'%</td></tr>').join("")+'</tbody></table></div>';
+  }else h+='<p>No forecast for this day yet.</p>';
+  h+='<div class="links">'+(r.web?'<a class="btn" href="'+esc(r.web)+'" target="_blank" rel="noopener">Resort website</a>':'')+
+    '<a class="btn alt" href="https://www.google.com/search?q='+encodeURIComponent(r.name+" webkamera")+'" target="_blank" rel="noopener">Webcams</a>'+
+    '<button class="btn alt" data-fav="'+esc(id)+'" aria-pressed="'+fav+'">'+(fav?"Remove from favourites":"Add to favourites")+'</button>'+
+    (r.custom?'<button class="btn alt" data-del="'+esc(id)+'">Delete this resort</button>':'')+'</div>';
+  $("panel").innerHTML=h;$("sheet").classList.add("on");
+}
+function close(){S.open=null;$("sheet").classList.remove("on")}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-day],[data-fav],[data-open],[data-close],[data-del]");
+  if(!t){if(e.target.id==="sheet")close();return}
+  if(t.dataset.day!=null){S.day=+t.dataset.day;render()}
+  else if(t.dataset.fav){const id=t.dataset.fav;S.favs.has(id)?S.favs.delete(id):S.favs.add(id);store.set("ski.favs",[...S.favs]);render()}
+  else if(t.dataset.open){detail(t.dataset.open);$("panel").querySelector(".x").focus()}
+  else if(t.hasAttribute("data-close"))close();
+  else if(t.dataset.del){S.custom=S.custom.filter(r=>r.id!==t.dataset.del);S.favs.delete(t.dataset.del);store.set("ski.custom",S.custom);store.set("ski.favs",[...S.favs]);close();render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.open)close()});
+$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
+$("addf").addEventListener("submit",e=>{
+  e.preventDefault();const f=new FormData(e.target),n=k=>parseFloat(String(f.get(k)).replace(",","."));
+  const r={id:"c-"+Date.now(),custom:true,name:String(f.get("name")).trim(),region:String(f.get("region")||"").trim(),lat:n("lat"),lon:n("lon"),base:Math.round(n("base")),top:Math.round(n("top")),web:/^https?:\/\//.test(f.get("web"))?String(f.get("web")):""};
+  const msg=$("addmsg");
+  if(!r.name||!(r.lat>=57&&r.lat<=72)||!(r.lon>=4&&r.lon<=32)||!(r.top>r.base)){msg.textContent="Check the numbers: Norway is roughly latitude 57–72 and longitude 4–32, and the top must be higher than the base.";return}
+  S.custom.push(r);S.favs.add(r.id);store.set("ski.custom",S.custom);store.set("ski.favs",[...S.favs]);
+  e.target.reset();msg.textContent=r.name+" added to your favourites.";load(true);
+});
+load(false);
+}
+</script>
+</body>
+</html>

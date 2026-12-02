@@ -1,0 +1,14 @@
+{
+  "name": "Should I Ski?",
+  "short_name": "Should I Ski?",
+  "description": "A go-score out of 100 for Norway's alpine ski resorts.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e2f56",
+  "theme_color": "#0e2f56",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

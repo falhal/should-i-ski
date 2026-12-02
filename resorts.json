@@ -1,0 +1,22 @@
+[
+ {"id": "trysil", "name": "Trysil", "region": "Innlandet", "lat": 61.315, "lon": 12.231, "base": 470, "top": 1100, "web": "https://www.skistar.com/no/skisteder/trysil/"},
+ {"id": "hemsedal", "name": "Hemsedal", "region": "Buskerud", "lat": 60.864, "lon": 8.556, "base": 620, "top": 1450, "web": "https://www.skistar.com/no/skisteder/hemsedal/"},
+ {"id": "geilo", "name": "Geilo", "region": "Buskerud", "lat": 60.531, "lon": 8.206, "base": 800, "top": 1178, "web": "https://www.skigeilo.no/"},
+ {"id": "hafjell", "name": "Hafjell", "region": "Innlandet", "lat": 61.234, "lon": 10.444, "base": 195, "top": 1050, "web": "https://www.hafjell.no/"},
+ {"id": "kvitfjell", "name": "Kvitfjell", "region": "Innlandet", "lat": 61.463, "lon": 10.125, "base": 185, "top": 1030, "web": "https://www.kvitfjell.no/"},
+ {"id": "beitostolen", "name": "Beitostølen", "region": "Innlandet", "lat": 61.247, "lon": 8.907, "base": 900, "top": 1100, "web": "https://www.beitostolen.no/"},
+ {"id": "norefjell", "name": "Norefjell", "region": "Buskerud", "lat": 60.235, "lon": 9.533, "base": 185, "top": 1185, "web": "https://www.norefjell.com/"},
+ {"id": "oppdal", "name": "Oppdal", "region": "Trøndelag", "lat": 62.595, "lon": 9.656, "base": 545, "top": 1300, "web": "https://www.oppdalskisenter.no/"},
+ {"id": "voss", "name": "Voss Resort", "region": "Vestland", "lat": 60.647, "lon": 6.392, "base": 330, "top": 945, "web": "https://www.vossresort.no/"},
+ {"id": "myrkdalen", "name": "Myrkdalen", "region": "Vestland", "lat": 60.866, "lon": 6.5, "base": 310, "top": 1150, "web": "https://www.myrkdalen.no/"},
+ {"id": "skeikampen", "name": "Skeikampen", "region": "Innlandet", "lat": 61.399, "lon": 10.046, "base": 820, "top": 1123, "web": "https://www.skeikampen.no/"},
+ {"id": "gaustablikk", "name": "Gaustablikk", "region": "Telemark", "lat": 59.855, "lon": 8.651, "base": 920, "top": 1200, "web": "https://www.gaustablikk.no/"},
+ {"id": "hovden", "name": "Hovden", "region": "Agder", "lat": 59.555, "lon": 7.362, "base": 780, "top": 1180, "web": "https://www.hovden.com/"},
+ {"id": "sirdal", "name": "Sirdal Skisenter", "region": "Agder", "lat": 58.975, "lon": 6.908, "base": 570, "top": 1000, "web": "https://www.sirdalskisenter.no/"},
+ {"id": "narvik", "name": "Narvikfjellet", "region": "Nordland", "lat": 68.438, "lon": 17.412, "base": 50, "top": 1000, "web": "https://narvikfjellet.no/"},
+ {"id": "stranda", "name": "Strandafjellet", "region": "Møre og Romsdal", "lat": 62.306, "lon": 6.975, "base": 100, "top": 1250, "web": "https://www.strandafjellet.no/"},
+ {"id": "skimore-oslo", "name": "Skimore Oslo", "region": "Oslo", "lat": 59.985, "lon": 10.668, "base": 380, "top": 529, "web": "https://skimore.no/"},
+ {"id": "skimore-kongsberg", "name": "Skimore Kongsberg", "region": "Buskerud", "lat": 59.63, "lon": 9.59, "base": 300, "top": 900, "web": "https://skimore.no/"},
+ {"id": "roldal", "name": "Røldal", "region": "Vestland", "lat": 59.83, "lon": 6.825, "base": 400, "top": 1250, "web": "https://www.roldal.com/"},
+ {"id": "bjorli", "name": "Bjorli", "region": "Innlandet", "lat": 62.258, "lon": 8.205, "base": 580, "top": 1150, "web": "https://www.bjorli.no/"}
+]
